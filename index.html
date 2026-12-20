@@ -284,6 +284,29 @@ table.stack td.q{font-size:20px;color:var(--gold2)}
 .cover-logos .fk small.ar{font-size:clamp(12px,2vh,17px)!important}
 .cover-logos .fk .lec{font-size:clamp(14px,2.6vh,22px)!important}
 @media(max-height:650px){#s1 .note{display:none}}
+#lec{position:fixed;left:max(2vw,12px);bottom:72px;z-index:25;direction:ltr;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:40px;background:linear-gradient(135deg,#0e2c22f2,#0a2219f2);border:1px solid #d8b45a88;box-shadow:0 12px 30px #0008,0 0 0 1px #0006;font:600 14px "IBM Plex Sans Arabic",system-ui,sans-serif;color:#f6efd9;transform:translateY(140%);opacity:0;transition:.45s cubic-bezier(.2,.8,.2,1);max-width:min(460px,92vw)}
+#lec.on{transform:none;opacity:1}
+#lec .lc-pp{flex:none;width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#f3d98f,#d8b45a 60%,#a8842f);color:#0a2219;display:grid;place-items:center;box-shadow:0 0 0 4px #d8b45a33;position:relative}
+#lec .lc-pp svg{width:20px;height:20px}
+#lec.play .lc-pp:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #f3d98f;animation:lecP 1.6s ease-out infinite}
+@keyframes lecP{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
+#lec .lc-tx{min-width:0;flex:1}
+#lec .lc-t1{font-weight:800;color:#f3d98f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lec .lc-t1 small{color:#5fd3a0;font-weight:700;margin-left:6px}
+#lec .lc-row{display:flex;align-items:center;gap:8px;margin-top:5px}
+#lec .lc-bar{flex:1;height:6px;border-radius:3px;background:#ffffff22;cursor:pointer;min-width:120px}
+#lec .lc-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#5fd3a0,#f3d98f)}
+#lec .lc-tm{border:0!important;background:none!important;padding:0!important;font:600 12px ui-monospace,monospace;color:#cfc6ad;min-width:74px;text-align:right}
+#lec .lc-wave{display:flex;gap:2px;align-items:flex-end;height:18px}
+#lec .lc-wave b{width:3px;background:#5fd3a0;border-radius:2px;height:4px}
+#lec.play .lc-wave b{animation:lecW .9s ease-in-out infinite}
+#lec .lc-wave b:nth-child(2){animation-delay:.15s}#lec .lc-wave b:nth-child(3){animation-delay:.3s}#lec .lc-wave b:nth-child(4){animation-delay:.45s}
+@keyframes lecW{0%,100%{height:4px}50%{height:18px}}
+#lec .lc-au{flex:none;border:1px solid #5fd3a066;background:transparent;color:#5fd3a0;border-radius:20px;padding:5px 10px;font:700 12px inherit;cursor:pointer}
+#lec .lc-au.on{background:#5fd3a0;color:#0a2219}
+#lec .lc-hint{position:absolute;bottom:calc(100% + 8px);left:8px;background:#f3d98f;color:#0a2219;font:700 12px 'IBM Plex Sans Arabic',sans-serif;padding:4px 10px;border-radius:10px;white-space:nowrap;animation:lecH 1.6s ease-in-out infinite}
+#lec.play .lc-hint,#lec.used .lc-hint{display:none}
+@keyframes lecH{50%{transform:translateY(-4px)}}
 </style>
 </head>
 <body>
@@ -915,6 +938,37 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
   let f=0;const step=()=>{cx.clearRect(0,0,cf.width,cf.height);ps.forEach(p=>{p.vy+=.4;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()});if(++f<150)requestAnimationFrame(step);else cx.clearRect(0,0,cf.width,cf.height)};step()}
 }
 
+</script>
+<div id="lec" aria-label="Penerangan audio">
+  <span class="lc-hint">▶ Tekan untuk dengar penerangan</span>
+  <button class="lc-pp" id="lecPP" aria-label="Main / jeda"><svg viewBox="0 0 24 24" fill="currentColor"><path id="lecIc" d="M8 5v14l11-7z"/></svg></button>
+  <div class="lc-tx">
+    <div class="lc-t1">🎙️ Penerangan<small id="lecSub">Bahasa Melayu</small></div>
+    <div class="lc-row"><div class="lc-bar" id="lecBar"><i id="lecFill"></i></div><span class="lc-tm" id="lecTm">0:00 / 0:00</span></div>
+  </div>
+  <div class="lc-wave"><b></b><b></b><b></b><b></b></div>
+  <button class="lc-au" id="lecAuto" title="AUTO: main sendiri setiap slaid dan terus ke slaid seterusnya bila habis">AUTO</button>
+</div>
+<script>
+(()=>{
+const N=22,FILES={},SUB={"1": "Pengenalan", "2": "Peta pelajaran", "3": "Apa itu at-Tawabi'", "4": "Na't haqiqi", "5": "Masdar sebagai na't", "6": "Na't lebih satu bentuk", "7": "Na't sababi", "8": "Makmal sababi: 2 + 1", "9": "Na't mufrad", "10": "Kull, jidd, haqq, ayy", "11": "Na't jumlah & syibh jumlah", "12": "Na't terdahulu", "13": "Definisi badal", "14": "Jenis-jenis badal", "15": "Badal mubayanah", "16": "Zahir & dhamir", "17": "Badal tafsil", "18": "Rumusan", "19": "Kesilapan biasa", "20": "Peta minda", "21": "Latihan", "22": "Penutup"};for(let i=1;i<=N;i++)FILES[i]='audio/naat_s'+String(i).padStart(2,'0')+'.mp3';
+const box=document.getElementById('lec'),au=new Audio();au.preload='none';
+const ic=document.getElementById('lecIc'),fill=document.getElementById('lecFill'),tm=document.getElementById('lecTm');
+let slide=null,auto=true,armed=false;try{const v=localStorage.getItem('naatAuto');if(v!==null)auto=v==='1'}catch(e){}
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+const ui=()=>{const p=!au.paused;box.classList.toggle('play',p);ic.setAttribute('d',p?'M6 5h4v14H6zM14 5h4v14h-4z':'M8 5v14l11-7z');document.getElementById('lecAuto').classList.toggle('on',auto)};
+au.ontimeupdate=()=>{fill.style.width=(au.currentTime/(au.duration||1)*100)+'%';tm.textContent=fmt(au.currentTime)+' / '+fmt(au.duration)};
+au.onplay=au.onpause=ui;au.onloadedmetadata=au.ontimeupdate;
+au.onended=()=>{ui();if(auto&&slide<N)setTimeout(()=>{if(au.ended)document.getElementById('next').click()},1200)};
+const play=()=>{armed=true;box.classList.add('used');au.play().catch(()=>{})};
+document.getElementById('lecPP').onclick=()=>au.paused?play():au.pause();
+document.getElementById('lecBar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration){au.currentTime=(e.clientX-r.left)/r.width*au.duration}};
+document.getElementById('lecAuto').onclick=()=>{auto=!auto;try{localStorage.setItem('naatAuto',auto?'1':'0')}catch(e){}ui();if(auto&&au.paused)play()};
+const enter=n=>{if(n===slide)return;slide=n;au.pause();if(FILES[n]){au.src=FILES[n];au.load();fill.style.width='0';tm.textContent='0:00 / 0:00';document.getElementById('lecSub').textContent=n+'. '+SUB[n];box.classList.add('on');if(auto&&armed)play()}else{box.classList.remove('on')}ui()};
+const curN=()=>{const t=(document.getElementById('cnt')||{}).textContent||'';const m=t.replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).match(/\d+/);return m?+m[0]:0};setInterval(()=>enter(curN()),300);
+addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('input,textarea'))return;if(e.key==='m'||e.key==='M'){if(box.classList.contains('on'))au.paused?play():au.pause()}});
+ui();
+})();
 </script>
 </body>
 </html>
